@@ -198,9 +198,11 @@ header h1{margin:0;font-size:20px;line-height:1.1;font-weight:800;flex:1;min-wid
 (function(){
 "use strict";
 /* ============ НАСТРОЙКИ ============ */
-var TRIAL_DAYS=7;
-var CODE_HASH="d03d02c7975c65ccf692380a41c7da113507accc62e63dde86ff7c1021c91190";          /* SHA-256 общего кода доступа */
-var BUY_URL="";                    /* ссылка на покупку (Lava/Суполка); пока пусто — кнопка скрыта */
+var TEST=true;                 /* true = ТЕСТОВАЯ сборка: 5 минут и отдельное хранилище; false = боевая (7 дней) */
+var TRIAL_DAYS=7, TEST_MINUTES=5;
+var SUF=TEST?"_test":"";
+var CODE_HASH="7b05b3cbee133779edeae5a3fce0ce4b036c87a06891dce40cf112d0eaa036da";          /* SHA-256 общего кода доступа */
+var BUY_URL="https://app.lava.top/products/c80ae00f-b187-4df0-bd86-cdd1b7c1dcf9";   /* ссылка на покупку на Lava */
 var DONATE_URL="https://app.lava.top/gowithviki?isNew=true&sort=archive";   /* ссылка для донатов */
 var FEEDBACK_EMAIL="iamvikvik@gmail.com";
 var DEFAULT_ORDER=["RUB","GBP","USD","EUR","AED","AMD","TRY"];
@@ -217,7 +219,7 @@ var S={
   disclaimer:"Курс ориентировочный (рыночный): в банках и обменниках он обычно немного отличается.",
   refresh:"Обновить",resetOrder:"Сбросить порядок строк",
   ratesOn:"Курсы на",offline:"Нет интернета — показаны сохранённые курсы на",noRates:"Курсы за эту дату недоступны.",loading:"Загружаю курсы…",
-  trialLeft:function(n){return n<=1?"Последний день пробного периода":"Пробный период: осталось "+n+" "+(n%10===1&&n%100!==11?"день":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"дня":"дней"))},enterCode:"Ввести код",
+  trialLeft:function(n){return n<=1?"Последний день пробного периода":"Пробный период: осталось "+n+" "+(n%10===1&&n%100!==11?"день":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"дня":"дней"))},enterCode:"Ввести код",testLeft:function(ms){return "Тест: осталось "+mmss(ms)},
   lockT:"Пробный период закончился",lockP:"Введи код доступа, который ты получила после покупки, и приложение откроется навсегда.",
   codePh:"КОД",unlock:"Открыть",buy:"Купить доступ",back:"Назад к приложению",bad:"Неверный код. Проверь и попробуй ещё раз.",lockEarlyP:"Введи код доступа, чтобы открыть приложение навсегда."},
  en:{title:"Currency rates",infoT:"How it works",
@@ -226,7 +228,7 @@ var S={
   disclaimer:"The rate is approximate (market): banks and exchange offices usually differ slightly.",
   refresh:"Refresh",resetOrder:"Reset row order",
   ratesOn:"Rates for",offline:"No internet — showing saved rates for",noRates:"Rates for this date are not available.",loading:"Loading rates…",
-  trialLeft:function(n){return n<=1?"Last day of your free trial":"Free trial: "+n+" days left"},enterCode:"Enter code",
+  trialLeft:function(n){return n<=1?"Last day of your free trial":"Free trial: "+n+" days left"},enterCode:"Enter code",testLeft:function(ms){return "Test: "+mmss(ms)+" left"},
   lockT:"Your free trial has ended",lockP:"Enter the access code you received after purchase and the app will open for good.",
   codePh:"CODE",unlock:"Unlock",buy:"Get access",back:"Back to the app",bad:"Wrong code. Please check and try again.",lockEarlyP:"Enter your access code to unlock the app for good."}
 };
@@ -236,6 +238,7 @@ function $(id){return document.getElementById(id)}
 function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v) }catch(e){ return null }}
 var lang=ls("kurs_lang"); if(lang!=="ru"&&lang!=="en") lang=((navigator.language||"ru").slice(0,2)==="ru")?"ru":"en";
 function T(k){return S[lang][k]}
+function mmss(ms){ var s=Math.max(0,Math.ceil(ms/1000)), m=Math.floor(s/60); s=s%60; return m+":"+(s<10?"0":"")+s }
 function pad(n){return (n<10?"0":"")+n}
 function todayISO(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function showDate(iso){var p=iso.split("-");return p[2]+"."+p[1]+"."+p[0]}
@@ -342,8 +345,10 @@ function updateValues(){
 }
 function renderTrial(){
   var el=$("trial"); if(unlocked()){ el.textContent=""; return }
-  var left=trialLeft(); el.innerHTML=esc(T("trialLeft")(Math.max(left,0)))+'<button id="enter">'+esc(T("enterCode"))+'</button>';
-  $("enter").onclick=function(){ openLock(true) };
+  var txt=TEST?T("testLeft")(Math.max(msLeft(),0)):T("trialLeft")(Math.max(trialLeft(),0));
+  var tt=$("trialTxt");
+  if(!tt){ el.innerHTML='<span id="trialTxt"></span><button id="enter" type="button"></button>'; $("enter").onclick=function(){ openLock(true) }; tt=$("trialTxt") }
+  tt.textContent=txt; $("enter").textContent=T("enterCode");
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
@@ -424,14 +429,16 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeInfo(
 
 /* ============ пробный период и код ============ */
 var lockEarly=false;
-function unlocked(){ return ls("kurs_ok")==="1" }
-var t0=parseInt(ls("kurs_t0"),10); if(!isFinite(t0)||t0<=0){ t0=Date.now(); ls("kurs_t0",String(t0)) }
-function nowEff(){ var seen=parseInt(ls("kurs_seen"),10)||0, n=Math.max(Date.now(),seen); if(n>seen) ls("kurs_seen",String(n)); return n }  /* перевод часов назад дни не возвращает */
-function trialLeft(){ return Math.ceil((t0+TRIAL_DAYS*86400000-nowEff())/86400000) }
+function unlocked(){ return ls("kurs_ok"+SUF)==="1" }
+var t0=parseInt(ls("kurs_t0"+SUF),10); if(!isFinite(t0)||t0<=0){ t0=Date.now(); ls("kurs_t0"+SUF,String(t0)) }
+function nowEff(){ var seen=parseInt(ls("kurs_seen"+SUF),10)||0, n=Math.max(Date.now(),seen); if(n>seen) ls("kurs_seen"+SUF,String(n)); return n }  /* перевод часов назад время не возвращает */
+function trialMs(){ return TEST?TEST_MINUTES*60000:TRIAL_DAYS*86400000 }
+function msLeft(){ return t0+trialMs()-nowEff() }
+function trialLeft(){ return Math.ceil(msLeft()/86400000) }
+function expired(){ return !unlocked() && msLeft()<=0 }
 function tick(){ if(unlocked()) return; if(expired()){ if(!$("lock").classList.contains("on")) openLock(false) } else renderTrial() }
 document.addEventListener("visibilitychange",function(){ if(!document.hidden) tick() });
-setInterval(tick,60000);
-function expired(){ return !unlocked() && trialLeft()<=0 }
+setInterval(tick,TEST?1000:60000);
 function sha256(s){
   if(window.crypto&&crypto.subtle&&window.TextEncoder){
     return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")});
@@ -449,7 +456,7 @@ $("back").addEventListener("click",function(){ $("lock").classList.remove("on") 
 function tryUnlock(){
   var v=$("code").value.replace(/\s/g,"").toUpperCase();
   sha256(v).then(function(h){
-    if(h&&h===CODE_HASH){ ls("kurs_ok","1"); $("lock").classList.remove("on"); renderTrial(); if(!rates) loadRates() }
+    if(h&&h===CODE_HASH){ ls("kurs_ok"+SUF,"1"); $("lock").classList.remove("on"); renderTrial(); if(!rates) loadRates() }
     else { var c=$("code"); c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); $("err").textContent=T("bad"); $("err").dataset.on="1" }
   });
 }
