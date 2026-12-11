@@ -1,13 +1,13 @@
 {
-  "name": "Exchange",
-  "short_name": "Exchange",
-  "description": "Калькулятор валют: рубль, фунт, доллар, евро, дирхам, драм, лира",
+  "name": "StoryRate",
+  "short_name": "StoryRate",
+  "description": "Story text · Story prices · Currency converter",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F5F3EF",
-  "theme_color": "#F5F3EF",
+  "background_color": "#F2EFE7",
+  "theme_color": "#F2EFE7",
   "lang": "ru",
   "icons": [
     {

@@ -1,13 +1,13 @@
 {
-  "name": "Stories Edit",
-  "short_name": "Stories Edit",
-  "description": "Font Studio \u00b7 Stories Studio \u00b7 Currency Converter",
+  "name": "StoryRate",
+  "short_name": "StoryRate",
+  "description": "Story text · Story prices · Currency converter",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F5F3EF",
-  "theme_color": "#F5F3EF",
+  "background_color": "#F2EFE7",
+  "theme_color": "#F2EFE7",
   "icons": [
     {
       "src": "icon-192.png",

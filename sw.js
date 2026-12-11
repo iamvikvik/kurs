@@ -1,4 +1,4 @@
-var V = 'stories-v2-5';
+var V = 'storyrate-v2-6';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
