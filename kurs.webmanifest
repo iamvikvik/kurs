@@ -1,13 +1,13 @@
 {
-  "name": "Курс валют",
-  "short_name": "Курс",
+  "name": "Exchange",
+  "short_name": "Exchange",
   "description": "Калькулятор валют: рубль, фунт, доллар, евро, дирхам, драм, лира",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#171717",
-  "theme_color": "#232323",
+  "background_color": "#F5F3EF",
+  "theme_color": "#F5F3EF",
   "lang": "ru",
   "icons": [
     {
