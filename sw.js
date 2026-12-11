@@ -1,4 +1,4 @@
-var V = 'exchange-v2-1';
+var V = 'exchange-v2-1-text';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
