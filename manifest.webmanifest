@@ -1,7 +1,7 @@
 {
-  "name": "Exchange",
-  "short_name": "Exchange",
-  "description": "Курс валют / Currency rates",
+  "name": "Stories Edit",
+  "short_name": "Stories Edit",
+  "description": "Font Studio \u00b7 Stories Studio \u00b7 Currency Converter",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
