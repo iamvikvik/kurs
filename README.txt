@@ -1,1 +1,1 @@
-StoryRate 3.1. Upload all project files to repository root. Separately upload the 11 original OTF/TTF files from your own font archive to the SAME root, not a subfolder. No renaming. Domain: storyrate.gowithviki.com.
+StoryRate 3.2. Upload all project files to repository root. Separately upload the 11 original font files from your own archive to the same root, preserving exact names. No fonts folder. Preview and pairing cards use the same hosted FontFace. Missing fonts block export.
