@@ -1,1 +1,1 @@
-StoryRate 3.0: upload all files from this archive directly to the repository root. Keep the existing fonts/ folder unchanged. Pairing images are now pairing-0.png through pairing-7.png in the root. Domain: storyrate.gowithviki.com. Local access data does not migrate between domains.
+StoryRate 3.1. Upload all project files to repository root. Separately upload the 11 original OTF/TTF files from your own font archive to the SAME root, not a subfolder. No renaming. Domain: storyrate.gowithviki.com.

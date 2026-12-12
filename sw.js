@@ -1,4 +1,4 @@
-var V = 'storyrate-v3-0';
+var V = 'storyrate-v3-1';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== location.origin) return;   /* курсы валют всегда идут напрямую */
   e.respondWith(fetch(req).then(function (r) {
     var copy = r.clone();
-    caches.open(V).then(function (c) { c.put(req, copy); });
+    caches.open(V).then(function (c) { if(r.ok) c.put(req, copy); });
     return r;
-  }).catch(function () { return caches.match(req).then(function (h) { return h || caches.match('index.html'); }); }));
+  }).catch(function () { return caches.match(req).then(function (h) { return h || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()); }); }));
 });
